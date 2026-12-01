@@ -1,0 +1,45 @@
+BEYA — View-Only License
+
+Copyright (c) 2026 Ivhel Nales. All Rights Reserved.
+
+This repository and everything in it, including but not limited to the source
+code, configuration, user interface and visual design, the BEYA name, the
+Teacher's Stamp logo and its animations, the sample data, and the
+documentation and plans (together, "the Software"), are made publicly viewable
+for viewing, reading, and evaluation purposes only.
+
+No permission is granted to any person to use, run, copy, modify, merge,
+adapt, translate, publish, distribute, sublicense, deploy, host, or sell the
+Software or any part of it, or to create works based on it, for any purpose,
+commercial or non-commercial, without the prior written permission of the
+copyright holder.
+
+In particular, without that permission no one may:
+
+  - run the Software, or a copy or changed version of it, for themselves or
+    for others, including with real classes, schools, teachers, or learners;
+  - copy its code, designs, wording, or documents into another project;
+  - use the Software or any part of it to train, fine-tune, or evaluate a
+    machine learning or artificial intelligence model, or as material for
+    generating other software.
+
+Viewing this public repository, opening the official BEYA demo, cloning the
+repository to read it, or forking it on GitHub does not, by itself, grant any
+of these permissions.
+
+The names "BEYA" and "Bridging Education, Your Assistant" and the Teacher's
+Stamp logo identify the copyright holder's work and may not be used for any
+other product or service.
+
+Third-party libraries and fonts used by the Software remain under their own
+licenses; this license does not change them.
+
+To request permission for any use of the Software, contact:
+Ivhel Nales — ibelldev179@gmail.com
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY, WHETHER IN AN
+ACTION OF CONTRACT, TORT, OR OTHERWISE, ARISING FROM, OUT OF, OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="BEYA, Bridging Education, Your Assistant. Your Everyday Teaching Companion." />
+    <meta name="theme-color" content="#FFF7FA" />
+    <title>BEYA</title>
+    <script>
+      // Applies the saved appearance before the first paint, so the page never flashes the wrong colours.
+      // The full logic lives in src/features/theme/appearance.ts.
+      (function () {
+        try {
+          var root = document.documentElement
+          var a = JSON.parse(localStorage.getItem('beya.appearance') || 'null') || {
+            theme: localStorage.getItem('beya.theme'),
+            color: localStorage.getItem('beya.palette'),
+          }
+          if (a.theme === 'light' || a.theme === 'dark') root.setAttribute('data-theme', a.theme)
+          var designed = { barbie: 1, bubblegum: 1, hotpink: 1 }
+          if (designed[a.color]) root.setAttribute('data-palette', a.color)
+          else if (a.color && a.color !== 'baby') {
+            var css = localStorage.getItem('beya.accentCss')
+            if (css) {
+              var style = document.createElement('style')
+              style.id = 'beya-accent'
+              style.textContent = css
+              document.head.appendChild(style)
+              root.setAttribute('data-palette', 'custom')
+            }
+          }
+          if (a.textSize === 'sm' || a.textSize === 'lg') root.setAttribute('data-text-size', a.textSize)
+          if (a.font === 'lexend' || a.font === 'atkinson' || a.font === 'system') root.setAttribute('data-font', a.font)
+        } catch (e) {}
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

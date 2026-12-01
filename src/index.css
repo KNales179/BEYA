@@ -1,0 +1,256 @@
+@import "tailwindcss";
+
+/*
+ * BEYA design tokens (Plan/02 §10). Baby Pink is the default; data-palette swaps in one of the other
+ * pinks from the round 2 brand board, and data-theme overrides the device's light or dark setting.
+ * Every colour in the app comes from these tokens.
+ *
+ *   --brand       the pink fill (buttons, the stamp, active states)
+ *   --brand-ink   text on the pink fill (dark berry on the light pinks)
+ *   --brand-text  pink text on the page
+ *   --hi          the highlight (rose-gold honey on Baby Pink): reminders, badges, remarks
+ */
+:root {
+  --bg: #FFF7FA; --surface: #FFFFFF; --surface-2: #FDEBF2; --line: #F6D7E3;
+  --ink: #3B1A27; --muted: #876574;
+  --brand: #F7A1C4; --brand-ink: #5A1436; --brand-text: #B83A73; --brand-soft: #FDE4EE;
+  --hi: #E0A458; --hi-ink: #3A2300;
+  --ok: #1E7F55; --warn: #A6600A; --bad: #C2372C;
+  --field: #FFFFFF;
+  --shadow: 59 26 39;
+  --f-display: "Bricolage Grotesque Variable", "Segoe UI", system-ui, sans-serif;
+  --f-text: "Instrument Sans Variable", "Segoe UI", system-ui, sans-serif;
+  --f-note: "Kalam", "Segoe Print", cursive;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1E1116; --surface: #2A1820; --surface-2: #35202A; --line: #4C2D3B;
+    --ink: #FFEEF4; --muted: #CFADBC;
+    --brand: #F7A1C4; --brand-ink: #5A1436; --brand-text: #F9B4D1; --brand-soft: #4A2535;
+    --hi: #F0B97A; --hi-ink: #3A2300;
+    --ok: #4CC38A; --warn: #F0B055; --bad: #FF7B70;
+    --field: #1E1116; --shadow: 0 0 0;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1E1116; --surface: #2A1820; --surface-2: #35202A; --line: #4C2D3B;
+  --ink: #FFEEF4; --muted: #CFADBC;
+  --brand: #F7A1C4; --brand-ink: #5A1436; --brand-text: #F9B4D1; --brand-soft: #4A2535;
+  --hi: #F0B97A; --hi-ink: #3A2300;
+  --ok: #4CC38A; --warn: #F0B055; --bad: #FF7B70;
+  --field: #1E1116; --shadow: 0 0 0;
+  color-scheme: dark;
+}
+
+/* Barbie */
+:root[data-palette="barbie"] {
+  --bg: #FFF4F9; --surface: #FFFFFF; --surface-2: #FFE4F1; --line: #F8CFE3; --ink: #3A0B24; --muted: #85566F;
+  --brand: #DB1A84; --brand-ink: #FFFFFF; --brand-text: #C2126F; --brand-soft: #FFD6EB; --hi: #FFC23C; --hi-ink: #3A2600;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-palette="barbie"]:not([data-theme="light"]) {
+    --bg: #1E0A15; --surface: #2A1020; --surface-2: #36162A; --line: #4E2240; --ink: #FFEAF4; --muted: #D3A5BE;
+    --brand: #FF5CAE; --brand-ink: #3A0020; --brand-text: #FF8CC6; --brand-soft: #4F1838; --hi: #FFD166; --hi-ink: #3A2600; --field: #1E0A15;
+  }
+}
+:root[data-palette="barbie"][data-theme="dark"] {
+  --bg: #1E0A15; --surface: #2A1020; --surface-2: #36162A; --line: #4E2240; --ink: #FFEAF4; --muted: #D3A5BE;
+  --brand: #FF5CAE; --brand-ink: #3A0020; --brand-text: #FF8CC6; --brand-soft: #4F1838; --hi: #FFD166; --hi-ink: #3A2600; --field: #1E0A15;
+}
+
+/* Bubblegum */
+:root[data-palette="bubblegum"] {
+  --bg: #FFF6FA; --surface: #FFFFFF; --surface-2: #FFE8F2; --line: #F9D3E4; --ink: #3D1029; --muted: #8A5C74;
+  --brand: #FF7EB6; --brand-ink: #4A0A2C; --brand-text: #C2186F; --brand-soft: #FFE0EE; --hi: #2EC4A0; --hi-ink: #032B21;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-palette="bubblegum"]:not([data-theme="light"]) {
+    --bg: #1F0D17; --surface: #2B1422; --surface-2: #371B2D; --line: #50283F; --ink: #FFEDF5; --muted: #D4AAC0;
+    --brand: #FF8DC2; --brand-ink: #4A0A2C; --brand-text: #FF9FCB; --brand-soft: #4D1D38; --hi: #5FE0C0; --hi-ink: #032B21; --field: #1F0D17;
+  }
+}
+:root[data-palette="bubblegum"][data-theme="dark"] {
+  --bg: #1F0D17; --surface: #2B1422; --surface-2: #371B2D; --line: #50283F; --ink: #FFEDF5; --muted: #D4AAC0;
+  --brand: #FF8DC2; --brand-ink: #4A0A2C; --brand-text: #FF9FCB; --brand-soft: #4D1D38; --hi: #5FE0C0; --hi-ink: #032B21; --field: #1F0D17;
+}
+
+/* Hot Pink */
+:root[data-palette="hotpink"] {
+  --bg: #FFF3F8; --surface: #FFFFFF; --surface-2: #FFE1EE; --line: #FBC9DF; --ink: #33061D; --muted: #864F6B;
+  --brand: #FF2E93; --brand-ink: #2E0016; --brand-text: #D10C6E; --brand-soft: #FFD3E7; --hi: #B6E63A; --hi-ink: #1E2A00;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-palette="hotpink"]:not([data-theme="light"]) {
+    --bg: #1B0711; --surface: #270C1B; --surface-2: #331226; --line: #4D1C3A; --ink: #FFE9F3; --muted: #D8A1BE;
+    --brand: #FF4FA6; --brand-ink: #2E0016; --brand-text: #FF7DBE; --brand-soft: #4D1435; --hi: #C6F04F; --hi-ink: #1E2A00; --field: #1B0711;
+  }
+}
+:root[data-palette="hotpink"][data-theme="dark"] {
+  --bg: #1B0711; --surface: #270C1B; --surface-2: #331226; --line: #4D1C3A; --ink: #FFE9F3; --muted: #D8A1BE;
+  --brand: #FF4FA6; --brand-ink: #2E0016; --brand-text: #FF7DBE; --brand-soft: #4D1435; --hi: #C6F04F; --hi-ink: #1E2A00; --field: #1B0711;
+}
+
+/* Chart colours (Analytics), checked with the data-viz palette validator. One series uses the theme's
+   readable pink; a comparison puts the class in a quiet grey, well apart in lightness so colour-blind
+   readers can tell them apart. Dark mode takes a mid-tone pink so marks don't glare. */
+:root {
+  --chart-1: var(--brand-text);
+  --chart-2: color-mix(in oklab, var(--muted) 55%, var(--surface));
+  --chart-grid: color-mix(in oklab, var(--line) 60%, var(--surface));
+  --chart-axis: var(--line);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --chart-2: color-mix(in oklab, var(--muted) 45%, var(--surface)); }
+}
+:root[data-theme="dark"] { --chart-2: color-mix(in oklab, var(--muted) 45%, var(--surface)); }
+@supports (color: oklch(from red l c h)) {
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --chart-1: oklch(from var(--brand-text) 0.66 max(c, 0.13) h); }
+  }
+  :root[data-theme="dark"] { --chart-1: oklch(from var(--brand-text) 0.66 max(c, 0.13) h); }
+}
+/* One hue in steps, for ordered amounts (the attendance calendar, the grade bands): the chart pink mixed
+   into the card surface, about 0.1 apart in lightness, so in dark mode the high end is the brightest. */
+:root {
+  --chart-seq-0: color-mix(in oklab, var(--chart-1) 12%, var(--surface));
+  --chart-seq-1: color-mix(in oklab, var(--chart-1) 30%, var(--surface));
+  --chart-seq-2: color-mix(in oklab, var(--chart-1) 52%, var(--surface));
+  --chart-seq-3: color-mix(in oklab, var(--chart-1) 76%, var(--surface));
+  --chart-seq-4: var(--chart-1);
+}
+
+/* Text size and reading font (Settings → Appearance). Every size is in rem, so one root size scales all. */
+:root[data-text-size="sm"] { font-size: 93.75%; }
+:root[data-text-size="lg"] { font-size: 112.5%; }
+:root[data-font="lexend"] { --f-text: "Lexend Variable", "Segoe UI", system-ui, sans-serif; }
+:root[data-font="atkinson"] { --f-text: "Atkinson Hyperlegible Next Variable", "Segoe UI", system-ui, sans-serif; }
+:root[data-font="system"] { --f-text: system-ui, "Segoe UI", Roboto, sans-serif; }
+
+/* The Notebook lines switch (features/theme/notebookLines.ts): its bands, and no colour fades while the
+   theme swaps under them, so everything changes at once. */
+.beya-lines { position: fixed; inset: 0; z-index: 300; pointer-events: none; }
+.beya-lines > div { position: absolute; left: 0; right: 0; will-change: transform; }
+:root.beya-switching, :root.beya-switching * { transition: none !important; }
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-text: var(--brand-text);
+  --color-brand-soft: var(--brand-soft);
+  --color-hi: var(--hi);
+  --color-hi-ink: var(--hi-ink);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --color-field: var(--field);
+  --font-sans: var(--f-text);
+  --font-display: var(--f-display);
+  --font-note: var(--f-note);
+}
+
+@layer base {
+  /* Tailwind 4 borders default to currentColor; every hairline here is the theme's line colour. */
+  *, ::before, ::after { border-color: var(--line); }
+  html {
+    -webkit-text-size-adjust: 100%;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--ink) 25%, transparent) transparent;
+  }
+  body {
+    margin: 0;
+    min-width: 320px;
+    min-height: 100dvh;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--f-text);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    transition: background-color 0.3s, color 0.3s;
+  }
+  h1, h2, h3, h4 { font-family: var(--f-display); letter-spacing: -0.015em; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  button:disabled { cursor: not-allowed; }
+  ::selection { background: color-mix(in srgb, var(--brand) 45%, transparent); }
+  :focus-visible { outline: 2px solid var(--brand-text); outline-offset: 2px; border-radius: 6px; }
+  .tnum { font-variant-numeric: tabular-nums; }
+}
+
+@layer components {
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+    border-radius: 999px; padding: 0.55rem 1.05rem; font-weight: 600; font-size: 0.875rem; line-height: 1.2;
+    border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent); background: var(--surface); color: var(--ink);
+    white-space: nowrap; user-select: none;
+    transition: transform 0.15s ease, border-color 0.2s, background-color 0.2s, filter 0.2s;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--ink); }
+  .btn:active:not(:disabled) { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.5; }
+  .btn-primary { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+  .btn-primary:hover:not(:disabled) { border-color: var(--brand); filter: brightness(1.04) saturate(1.05); }
+  .btn-ghost { background: transparent; }
+  .btn-danger { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, transparent); }
+  .btn-danger:hover:not(:disabled) { border-color: var(--bad); }
+  .btn-sm { padding: 0.35rem 0.8rem; font-size: 0.8125rem; }
+  .icon-btn {
+    display: inline-grid; place-items: center; width: 2.4rem; height: 2.4rem; flex: none;
+    border-radius: 0.8rem; border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); background: transparent; color: var(--ink);
+    transition: border-color 0.2s, transform 0.15s;
+  }
+  .icon-btn:hover { border-color: var(--ink); }
+  .icon-btn:active { transform: scale(0.94); }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 1rem; }
+  .input, .select, .textarea {
+    width: 100%; appearance: none; border-radius: 0.7rem; background: var(--field); color: var(--ink);
+    border: 1px solid color-mix(in srgb, var(--ink) 28%, transparent); padding: 0.55rem 0.8rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .input::placeholder, .textarea::placeholder { color: color-mix(in srgb, var(--muted) 75%, transparent); }
+  .input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--brand-text); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 35%, transparent); }
+  .select {
+    padding-right: 2.2rem; cursor: pointer;
+    background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position: calc(100% - 1.05rem) 55%, calc(100% - 0.75rem) 55%;
+    background-size: 0.3rem 0.3rem; background-repeat: no-repeat;
+  }
+  .textarea { resize: vertical; min-height: 5rem; line-height: 1.5; }
+  .label { display: block; font-size: 0.8125rem; font-weight: 600; color: var(--muted); margin-bottom: 0.3rem; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 0.3rem; border-radius: 999px; padding: 0.15rem 0.6rem;
+    font-size: 0.75rem; font-weight: 700; white-space: nowrap; background: var(--surface-2); color: var(--ink);
+  }
+  .chip-warn { background: color-mix(in srgb, var(--warn) 15%, transparent); color: var(--warn); }
+  .chip-bad { background: color-mix(in srgb, var(--bad) 13%, transparent); color: var(--bad); }
+  .chip-ok { background: color-mix(in srgb, var(--ok) 14%, transparent); color: var(--ok); }
+  .chip-pink { background: var(--brand-soft); color: var(--ink); }
+  .chip-hi { background: var(--hi); color: var(--hi-ink); }
+  .seg { display: inline-flex; background: var(--surface-2); border-radius: 999px; padding: 3px; gap: 2px; }
+  .seg button {
+    border: 0; background: transparent; padding: 0.32rem 0.8rem; border-radius: 999px;
+    font-weight: 600; font-size: 0.8125rem; color: var(--muted);
+  }
+  .seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgb(var(--shadow) / 0.15); }
+  .eyebrow { font-size: 0.8125rem; font-weight: 600; color: var(--muted); }
+  .link { color: var(--brand-text); font-weight: 700; text-decoration: none; }
+  .link:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .remark {
+    font-family: var(--f-note); color: var(--hi-ink); background: color-mix(in srgb, var(--hi) 45%, transparent);
+    padding: 0.1rem 0.55rem; border-radius: 6px; width: fit-content; transform: rotate(-1.2deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
