@@ -86,6 +86,8 @@ export interface ClassInfo {
   subjectGroup: SubjectGroup
   schedule: Meeting[]
   setup: GradingSetup
+  /** The day the class was added in BEYA; attendance reminders start then. Absent on older classes. */
+  createdAt?: string
 }
 
 export interface TaskInfo extends Task {

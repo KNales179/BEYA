@@ -1,4 +1,5 @@
 import QRCode from 'qrcode'
+import { canScan, SheetScanner } from '../components/assess/SheetScanner'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { IconChevronLeft, IconPlus, IconPrinter, IconSend, IconTrash } from '../components/ui/icons'
@@ -254,6 +255,7 @@ export default function AssessmentEditor() {
 function AnswersTab({ ws, a }: { ws: Workspace; a: Assessment }) {
   const { saveResponse, sendAssessment } = useWorkspace()
   const [sent, setSent] = useState<string | null>(null)
+  const [scanning, setScanning] = useState(false)
   const learners = learnersOfClass(ws, a.classId)
   const objective = a.questions.filter((q) => q.kind === 'choice' || q.kind === 'truefalse')
   const others = a.questions.filter((q) => q.kind === 'identification' || q.kind === 'essay')
@@ -266,7 +268,26 @@ function AnswersTab({ ws, a }: { ws: Workspace; a: Assessment }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-sm text-muted">{t.assess.answersHint(objective.length)}</p>
+      <div className="flex flex-wrap items-center gap-3">
+        <p className="flex-1 text-sm text-muted">{t.assess.answersHint(objective.length)}</p>
+        {canScan() && (
+          <button type="button" className="btn btn-sm" onClick={() => setScanning(true)}>
+            {t.assess.scan}
+          </button>
+        )}
+      </div>
+      {scanning && (
+        <SheetScanner
+          assessmentId={a.id}
+          onClose={() => setScanning(false)}
+          onFound={(learnerId) => {
+            setScanning(false)
+            const box = document.querySelector<HTMLInputElement>(`[data-learner="${learnerId}"]`)
+            box?.scrollIntoView({ block: 'center' })
+            box?.focus()
+          }}
+        />
+      )}
       <div className="card overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
@@ -296,6 +317,7 @@ function AnswersTab({ ws, a }: { ws: Workspace; a: Assessment }) {
                         key={line(r)}
                         className="input w-full min-w-40 font-mono tracking-widest uppercase"
                         aria-label={`${t.assess.quickLine(objective.length)}: ${learnerName(l)}`}
+                        data-learner={l.id}
                         defaultValue={line(r).replace(/·+$/, '')}
                         maxLength={objective.length * 2 + 4}
                         onBlur={(e) => {

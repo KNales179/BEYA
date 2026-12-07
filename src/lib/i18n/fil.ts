@@ -653,6 +653,10 @@ export const fil: Strings = {
     trueOrFalse: 'Tama o Mali',
     essayKey: (n: number) => `Sanaysay, hanggang ${ilan(n, 'puntos')}`,
     answerSheet: 'Answer sheet',
+    scan: 'I-scan ang answer sheet',
+    scanHint: 'Itutok ang camera sa code sa sulok ng sheet. Bubuksan ng BEYA ang sagot ng mag-aaral na iyon.',
+    scanOther: 'Para sa ibang pagsusulit ang sheet na iyan.',
+    scanNoCamera: 'Hindi magamit ng BEYA ang camera. Payagan ang camera, o i-type na lang ang mga sagot.',
   },
 
   lessons: {

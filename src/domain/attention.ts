@@ -32,7 +32,8 @@ export function attentionItems(ws: Workspace, now: Date): AttentionItem[] {
     if (low.length) below.push({ kind: 'below', classId: cls.id, learnerIds: low.map((r) => r.learner.id) })
 
     const upTo = today < period.end ? today : period.end
-    for (const date of meetingDates(cls, period.start, upTo)) {
+    const from = cls.createdAt && cls.createdAt > period.start ? cls.createdAt : period.start
+    for (const date of meetingDates(cls, from, upTo)) {
       if (ws.attendance[attendanceId(cls.id, date)]) continue
       for (const m of cls.schedule) {
         if (m.day !== weekdayOf(date)) continue

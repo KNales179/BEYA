@@ -4,7 +4,7 @@ import { useWorkspace } from '../../data/AppData'
 import type { ClassInfo, GradingSystem, Meeting, Section, SubjectGroup } from '../../data/types'
 import { newId } from '../../domain/setup'
 import { chedSetup, depedSetup } from '../../domain/systems'
-import { weekdayName } from '../../lib/dates'
+import { toISODate, weekdayName } from '../../lib/dates'
 import { t } from '../../lib/i18n'
 import { Dialog } from '../ui/Dialog'
 import { IconPlus } from '../ui/icons'
@@ -40,7 +40,7 @@ export function ClassDialog({ cls, onClose }: { cls?: ClassInfo; onClose: () => 
     const sec: Section = section && !existing ? { ...section, gradeLevel: level, name: name.trim() } : (existing ?? { id: newId('sec'), gradeLevel: level, name: name.trim() })
     const keepSetup = cls && cls.setup.system === system && (system !== 'deped' || cls.subjectGroup === group)
     const setup = keepSetup ? cls.setup : system === 'ched' ? chedSetup(decimals) : system === 'deped' ? depedSetup(group, decimals) : { ...depedSetup(group, decimals), system: 'custom' as const }
-    const next: ClassInfo = { id: cls?.id ?? newId('cls'), sectionId: sec.id, subject: subject.trim(), subjectGroup: group, schedule, setup }
+    const next: ClassInfo = { id: cls?.id ?? newId('cls'), sectionId: sec.id, subject: subject.trim(), subjectGroup: group, schedule, setup, createdAt: cls?.createdAt ?? toISODate(new Date()) }
     saveClass(next, sec)
     onClose()
     if (!cls) navigate(`/classes/${next.id}`)

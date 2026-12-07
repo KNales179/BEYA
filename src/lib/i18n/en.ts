@@ -653,6 +653,10 @@ export const en = {
     trueOrFalse: 'True or False',
     essayKey: (n: number) => `Essay, up to ${plural(n, 'point', 'points')}`,
     answerSheet: 'Answer sheet',
+    scan: 'Scan an answer sheet',
+    scanHint: 'Point the camera at the code in the corner of the sheet. BEYA opens that learner’s answers.',
+    scanOther: 'That sheet is for a different assessment.',
+    scanNoCamera: 'BEYA can’t use the camera. Allow camera access, or type the answers instead.',
   },
   lessons: {
     title: 'Lessons',

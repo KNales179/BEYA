@@ -160,3 +160,15 @@ describe('taskProgress', () => {
     expect(taskProgress(withScore(ws, 'q1', 'b', null), quiz1)).toEqual({ done: 2, total: 3 })
   })
 })
+
+describe('attendance reminders for a class added mid-quarter', () => {
+  it('only asks about meetings from the day the class was added', () => {
+    const ws = tinyWorkspace() // cls1 meets on Mondays
+    const now = new Date(2026, 10, 25, 12, 0)
+    const before = attentionItems(ws, now).filter((i) => i.kind === 'attendance').length
+    const added = { ...ws, classes: [{ ...ws.classes[0], createdAt: '2026-11-20' }] }
+    const after = attentionItems(added, now).filter((i) => i.kind === 'attendance')
+    expect(before).toBeGreaterThan(1)
+    expect(after.map((i) => (i as { date: string }).date)).toEqual(['2026-11-23'])
+  })
+})
