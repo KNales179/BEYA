@@ -3,7 +3,7 @@
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "https://beya-api.onrender.com/api/$1"
+      "destination": "https://beya-backend.onrender.com/api/$1"
     },
     {
       "source": "/(.*)",
