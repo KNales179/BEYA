@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState, type PointerEvent } from 'react'
 import { calendarWeeks, heatStep, type DayAttendance } from '../../domain/analytics'
-import { formatDayDate, parseISODate, weekdayName, weekdayOf } from '../../lib/dates'
+import { formatDayDate, parseISODate, weekdayName, weekdayOf, LOCALE } from '../../lib/dates'
 import { t } from '../../lib/i18n'
 import { NoData } from './ChartCard'
 import { anchorAt, TIP_SHIFT } from './tip'
@@ -17,7 +17,7 @@ const STATUS = {
 } as const
 type Status = keyof typeof STATUS
 const statusOf = (d: DayAttendance): Status => (d.absent ? 'absent' : d.late ? 'late' : 'present')
-const month = new Intl.DateTimeFormat('en-PH', { month: 'short' })
+const month = new Intl.DateTimeFormat(LOCALE, { month: 'short' })
 const pct = (v: number) => `${v.toFixed(1)}%`
 
 interface CalendarProps {

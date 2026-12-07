@@ -20,13 +20,18 @@
     "@tailwindcss/vite": "^4.3.3",
     "gsap": "^3.15.1",
     "idb": "^8.0.4",
+    "mammoth": "^1.13.1",
+    "pdfjs-dist": "^4.10.38",
+    "qrcode": "^1.5.4",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "react-router-dom": "^7.18.7",
-    "tailwindcss": "^4.3.3"
+    "tailwindcss": "^4.3.3",
+    "tesseract.js": "^5.1.1"
   },
   "devDependencies": {
     "@types/node": "^24.13.2",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.3",
@@ -34,6 +39,10 @@
     "oxlint": "^1.71.0",
     "typescript": "~6.0.2",
     "vite": "^8.1.1",
+    "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "rollup": "npm:@rollup/wasm-node@^4.70.0"
   }
 }

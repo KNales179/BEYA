@@ -1,6 +1,13 @@
 import { addDays, minutesOf, mondayOf, nowMinutes, toISODate } from '../lib/dates'
+import { withAssessment, withResponse } from '../domain/assessments'
+import { fitToDates, planDates, scheduleLessons, withLessonPlan } from '../domain/lessons'
+import { withLock } from '../domain/locks'
 import { depedSetup } from '../domain/systems'
 import {
+  EMPTY_EXTRAS,
+  responseId,
+  type Assessment,
+  type LessonUnit,
   attendanceId,
   scoreId,
   type AttendanceDay,
@@ -25,7 +32,7 @@ const LEARNERS_PER_SECTION = 32
 const WEEKS_PER_QUARTER = 10
 
 /** Bumped whenever the demo changes shape, so a saved older demo is rebuilt on the next start. */
-export const DEMO_VERSION = 2
+export const DEMO_VERSION = 3
 
 type Cat = 'ww' | 'pt' | 'qa'
 interface TaskPlan {
@@ -268,7 +275,7 @@ export function buildDemo(today: Date): Workspace {
     }
   }
 
-  return {
+  const base: Workspace = {
     teacher: { id: 't-bea', honorific: "Ma'am", firstName: 'Bea', lastName: 'Cruz', school: 'Rizal National High School' },
     schoolYear: { id: `sy-${syStartYear}`, label: `${syStartYear}–${syEndYear}`, start: toISODate(syStart), end: periods[3].end, periods },
     sections,
@@ -278,5 +285,93 @@ export function buildDemo(today: Date): Workspace {
     scores,
     attendance,
     note: 'Bring the compasses for 10 – Narra’s circle model.',
+    ...EMPTY_EXTRAS(),
   }
+  return withDemoExtras(base, todayIso, rand)
 }
+
+/**
+ * The Stage 2–5 parts of the demo: the finished first quarter locked, a quiz for Kamagong with every
+ * learner's answers (not yet sent to the gradebook), and a lesson plan for Narra over the second quarter.
+ */
+function withDemoExtras(ws: Workspace, todayIso: string, rand: () => number): Workspace {
+  const [q1, q2] = ws.schoolYear.periods
+  let out = ws
+  if (q1.end < todayIso) for (const c of ws.classes) out = withLock(out, c.id, 1, `${q1.end}T17:00:00.000Z`)
+  // Fixed log ids, so the demo is the same every time it's built for the same day.
+  out = { ...out, audit: out.audit.map((e) => ({ ...e, id: `log-${e.classId}-${e.period}` })) }
+
+  const kam = ws.classes.find((c) => c.id === 'cls-kam')!
+  const KEY = ['B', 'C', 'A', 'D', 'B', 'A', 'C', 'D']
+  const prompts = [
+    'A line that touches a circle at exactly one point is a…',
+    'A chord that passes through the centre is the…',
+    'Two chords equally far from the centre are…',
+    'The perpendicular from the centre to a chord…',
+    'The measure of an inscribed angle is ___ its intercepted arc.',
+    'A segment from the centre to a point on the circle is a…',
+    'A line that cuts a circle at two points is a…',
+    'The longest chord of a circle is its…',
+  ]
+  const choices = [
+    ['secant', 'tangent', 'chord', 'radius'],
+    ['radius', 'secant', 'diameter', 'arc'],
+    ['congruent', 'parallel', 'perpendicular', 'unequal'],
+    ['doubles it', 'is a tangent', 'meets it at an end', 'bisects it'],
+    ['twice', 'half', 'equal to', 'a third of'],
+    ['radius', 'chord', 'tangent', 'secant'],
+    ['tangent', 'radius', 'secant', 'diameter'],
+    ['radius', 'arc', 'tangent', 'diameter'],
+  ]
+  const quiz: Assessment = {
+    id: 'as-kam-q4',
+    classId: kam.id,
+    period: 2,
+    title: 'Quiz 4 · Chords and secants',
+    date: todayIso < q2.end ? todayIso : q2.end,
+    instructions: 'Read each question carefully. Write the letter of the correct answer.',
+    categoryId: 'ww',
+    taskId: null,
+    questions: [
+      ...prompts.map((prompt, i) => ({ id: `q${i + 1}`, kind: 'choice' as const, prompt, choices: choices[i], answer: KEY[i], points: 1 })),
+      { id: 'q9', kind: 'truefalse', prompt: 'Every diameter is a chord.', choices: [], answer: 'T', points: 1 },
+      { id: 'q10', kind: 'truefalse', prompt: 'A tangent passes through the centre of the circle.', choices: [], answer: 'F', points: 1 },
+    ],
+  }
+  out = withAssessment(out, quiz)
+  for (const l of out.learners.filter((x) => x.sectionId === kam.sectionId)) {
+    const skill = 0.55 + rand() * 0.4
+    const answers: Record<string, string> = {}
+    quiz.questions.forEach((q, i) => {
+      const right = rand() < skill - (i === 3 ? 0.35 : 0)
+      answers[q.id] = q.kind === 'truefalse' ? (right ? q.answer : q.answer === 'T' ? 'F' : 'T') : right ? q.answer : 'ABCD'[(LETTERS_INDEX(q.answer) + 1 + Math.floor(rand() * 3)) % 4]
+    })
+    out = withResponse(out, { id: responseId(quiz.id, l.id), assessmentId: quiz.id, learnerId: l.id, answers, essayPoints: {} })
+  }
+
+  const nar = ws.classes.find((c) => c.id === 'cls-nar')!
+  const units: LessonUnit[] = [
+    { id: 'u-arcs', title: 'Lesson 1: Arcs and central angles', text: 'Central angles, arcs and their measures; adding arcs.', pages: '1–8', meetings: 3 },
+    { id: 'u-insc', title: 'Lesson 2: Inscribed angles', text: 'Inscribed angles and their intercepted arcs.', pages: '9–15', meetings: 3 },
+    { id: 'u-chords', title: 'Lesson 3: Chords and their properties', text: 'Congruent chords, the perpendicular from the centre.', pages: '16–24', meetings: 4 },
+    { id: 'u-tan', title: 'Lesson 4: Tangents and secants', text: 'Tangent lines, secant lines and the angles they form.', pages: '25–33', meetings: 4 },
+    { id: 'u-prob', title: 'Lesson 5: Problems involving circles', text: 'Solving real-life problems with circle relationships.', pages: '34–40', meetings: 3 },
+  ]
+  const dates = planDates(nar, q2.start, q2.end, [])
+  const entries = scheduleLessons(fitToDates(units, dates.length), dates).entries.map((e) => ({ ...e, done: e.date < todayIso }))
+  out = withLessonPlan(out, {
+    id: 'plan-nar-m3',
+    classId: nar.id,
+    title: 'Mathematics 10 · Quarter 2 Module 3: Circles',
+    source: 'Math10_Q2_Module3.pdf',
+    start: q2.start,
+    end: q2.end,
+    skip: [],
+    units: fitToDates(units, dates.length),
+    entries,
+    createdAt: `${q2.start}T08:00:00.000Z`,
+  })
+  return out
+}
+
+const LETTERS_INDEX = (letter: string) => 'ABCD'.indexOf(letter)

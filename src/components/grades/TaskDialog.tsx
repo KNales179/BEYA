@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { isLocked } from '../../domain/locks'
 import { useWorkspace } from '../../data/AppData'
 import { scoreIdsOfTask } from '../../data/mutations'
 import type { ClassInfo, Period, TaskInfo } from '../../data/types'
@@ -22,6 +23,7 @@ function newId(): string {
 /** Adds a task to a quarter, or edits or deletes one. Deleting asks first, because it removes scores. */
 export function TaskDialog({ cls, period, task, onClose }: TaskDialogProps) {
   const { ws, saveTask, deleteTask } = useWorkspace()
+  const locked = isLocked(ws, cls.id, period.index)
   const today = toISODate(new Date())
   const defaultDate = today >= period.start && today <= period.end ? today : period.start
   const [name, setName] = useState(task?.name ?? '')
@@ -82,7 +84,7 @@ export function TaskDialog({ cls, period, task, onClose }: TaskDialogProps) {
         ) : (
           <>
             {task && (
-              <button type="button" className="btn btn-danger mr-auto" onClick={() => setConfirming(true)}>
+              <button type="button" className="btn btn-danger mr-auto" disabled={locked} onClick={() => setConfirming(true)}>
                 <IconTrash size={16} />
                 {t.task.deleteTask}
               </button>
@@ -90,7 +92,8 @@ export function TaskDialog({ cls, period, task, onClose }: TaskDialogProps) {
             <button type="button" className="btn" onClick={onClose}>
               {t.common.cancel}
             </button>
-            <button type="button" className="btn btn-primary" onClick={save}>
+            {locked && <span className="mr-auto text-sm font-semibold text-muted">{t.lock.lockedHint}</span>}
+            <button type="button" className="btn btn-primary" disabled={locked} onClick={save}>
               {t.common.save}
             </button>
           </>

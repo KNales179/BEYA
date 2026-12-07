@@ -1,5 +1,5 @@
 import { deleteDB, openDB, type DBSchema, type IDBPDatabase } from 'idb'
-import type { AttendanceDay, ClassInfo, Learner, SchoolYear, ScoreInfo, Section, TaskInfo, Teacher, Workspace } from '../data/types'
+import { EMPTY_EXTRAS, type AttendanceDay, type ClassInfo, type Learner, type SchoolYear, type ScoreInfo, type Section, type TaskInfo, type Teacher, type Workspace } from '../data/types'
 
 // BEYA's database on the device (IndexedDB). In Prototype 1 it holds the demo workspace; from
 // Prototype 2 it holds the read-only offline copy (Plan/02 §4). Signing out deletes all of it, because
@@ -11,6 +11,8 @@ export interface Session {
   signedInAt: string
   /** For the demo: which version of the sample workspace was saved (see DEMO_VERSION). */
   demoVersion?: number
+  /** Signed in with a BEYA account (Prototype 2): the server copy's revision, and unsent changes. */
+  account?: { email: string; revision: number; pending: boolean }
 }
 
 interface BeyaDB extends DBSchema {
@@ -72,6 +74,7 @@ export async function saveWorkspace(ws: Workspace): Promise<void> {
     meta.put(ws.teacher, 'teacher'),
     meta.put(ws.schoolYear, 'schoolYear'),
     meta.put(ws.note, 'note'),
+    ...EXTRA_KEYS.map((k) => meta.put(ws[k], k)),
   ]
   ws.sections.forEach((x) => writes.push(sections.put(x)))
   ws.learners.forEach((x) => writes.push(learners.put(x)))
@@ -80,6 +83,15 @@ export async function saveWorkspace(ws: Workspace): Promise<void> {
   Object.values(ws.scores).forEach((x) => writes.push(scores.put(x)))
   Object.values(ws.attendance).forEach((x) => writes.push(attendance.put(x)))
   await Promise.all([...writes, tx.done])
+}
+
+/** The parts of the workspace kept whole under one key each (added after the first release). */
+const EXTRA_KEYS = ['locks', 'audit', 'assessments', 'responses', 'lessons'] as const
+type ExtraKey = (typeof EXTRA_KEYS)[number]
+
+/** Saves one of the whole-value parts (locks, assessments …). */
+export async function putExtra<K extends ExtraKey>(key: K, value: Workspace[K]): Promise<void> {
+  await (await db()).put('meta', value, key)
 }
 
 /** The workspace saved on this device, or null when there is none. */
@@ -97,7 +109,13 @@ export async function loadWorkspace(): Promise<Workspace | null> {
     database.getAll('scores'),
     database.getAll('attendance'),
   ])
+  const extras = EMPTY_EXTRAS()
+  for (const k of EXTRA_KEYS) {
+    const v = await database.get('meta', k)
+    if (v !== undefined) (extras as Record<string, unknown>)[k] = v
+  }
   return {
+    ...extras,
     teacher,
     schoolYear,
     sections,

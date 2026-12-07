@@ -1,12 +1,98 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { AnimatedStamp } from '../components/brand/AnimatedStamp'
 import { IconArrowRight } from '../components/ui/icons'
 import { useApp } from '../data/AppData'
+import { makeSchoolYear } from '../domain/setup'
+import { SignInForm, SignUpForm } from '../components/setup/AccountForms'
 import { t } from '../lib/i18n'
 
 /** Sign-in. Real teacher accounts arrive in Prototype 2; for now the demo opens Ma'am Bea's workspace. */
+/** The teacher's own, empty workspace on this device: name, school and the school year's dates. */
+function StartOwn() {
+  const { startFresh } = useApp()
+  const year = new Date().getFullYear()
+  const [form, setForm] = useState({ honorific: "Ma'am", firstName: '', lastName: '', school: '', start: `${year}-06-15`, end: `${year + 1}-03-31` })
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const set = (k: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value })
+
+  const submit = async () => {
+    if (!form.firstName.trim() || !form.lastName.trim() || !form.school.trim()) return setError(t.own.teacherNeeds)
+    let sy
+    try {
+      sy = makeSchoolYear(form.start, form.end)
+    } catch {
+      return setError(t.own.syNeeds)
+    }
+    setBusy(true)
+    try {
+      await startFresh({ honorific: form.honorific, firstName: form.firstName.trim(), lastName: form.lastName.trim(), school: form.school.trim() }, sy)
+    } catch (error) {
+      console.error(error)
+      setError(t.signIn.failed)
+      setBusy(false)
+    }
+  }
+
+  return (
+    <form
+      className="card flex flex-col gap-3 p-5"
+      onSubmit={(e) => {
+        e.preventDefault()
+        void submit()
+      }}
+    >
+      <h2 className="text-lg font-bold">{t.own.startTitle}</h2>
+      <p className="text-sm text-muted">{t.own.startBody}</p>
+      <div className="grid grid-cols-[5.5rem_1fr] gap-2">
+        <label>
+          <span className="label">{t.own.honorific}</span>
+          <select className="select" value={form.honorific} onChange={set('honorific')}>
+            {["Ma'am", 'Sir', 'Teacher', 'Prof.', 'Dr.'].map((h) => (
+              <option key={h}>{h}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          <span className="label">{t.own.firstName}</span>
+          <input className="input" value={form.firstName} onChange={set('firstName')} autoComplete="given-name" />
+        </label>
+      </div>
+      <label>
+        <span className="label">{t.own.lastName}</span>
+        <input className="input" value={form.lastName} onChange={set('lastName')} autoComplete="family-name" />
+      </label>
+      <label>
+        <span className="label">{t.own.school}</span>
+        <input className="input" value={form.school} onChange={set('school')} autoComplete="organization" />
+      </label>
+      <div className="grid grid-cols-2 gap-2">
+        <label>
+          <span className="label">{t.own.syStart}</span>
+          <input className="input" type="date" value={form.start} onChange={set('start')} />
+        </label>
+        <label>
+          <span className="label">{t.own.syEnd}</span>
+          <input className="input" type="date" value={form.end} onChange={set('end')} />
+        </label>
+      </div>
+      {error && (
+        <p role="alert" className="text-sm font-semibold text-bad">
+          {error}
+        </p>
+      )}
+      <button type="submit" className="btn btn-primary self-start" disabled={busy}>
+        {busy ? t.own.starting : t.own.start}
+        {!busy && <IconArrowRight size={16} />}
+      </button>
+    </form>
+  )
+}
+
 export default function SignIn() {
   const { signInDemo } = useApp()
+  const [tab, setTab] = useState<'signin' | 'signup' | 'device'>('signin')
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
 
@@ -43,22 +129,16 @@ export default function SignIn() {
             <p className="mt-1 text-muted">{t.signIn.lead}</p>
           </div>
 
-          <form className="flex flex-col gap-3" onSubmit={(e) => e.preventDefault()} aria-describedby="sign-in-soon">
-            <label>
-              <span className="label">{t.signIn.email}</span>
-              <input id="sign-in-email" className="input" type="email" autoComplete="email" disabled />
-            </label>
-            <label>
-              <span className="label">{t.signIn.password}</span>
-              <input id="sign-in-password" className="input" type="password" autoComplete="current-password" disabled />
-            </label>
-            <button className="btn" type="submit" disabled>
-              {t.signIn.signIn}
-            </button>
-            <p id="sign-in-soon" className="text-sm text-muted">
-              {t.signIn.soon}
-            </p>
-          </form>
+          <div className="seg self-start" role="group" aria-label={t.signIn.title}>
+            {(['signin', 'signup', 'device'] as const).map((x) => (
+              <button key={x} type="button" aria-pressed={tab === x} onClick={() => setTab(x)}>
+                {t.account.tabs[x]}
+              </button>
+            ))}
+          </div>
+          {tab === 'signin' && <SignInForm />}
+          {tab === 'signup' && <SignUpForm />}
+          {tab === 'device' && <StartOwn />}
 
           <div className="card flex flex-col gap-3 border-brand p-5 shadow-[0_0_0_1px_var(--brand)]">
             <h2 className="text-lg font-bold">{t.signIn.demoTitle}</h2>
@@ -74,6 +154,15 @@ export default function SignIn() {
             )}
             <p className="text-xs text-muted">{t.signIn.sample}</p>
           </div>
+          <p className="text-center text-xs text-muted">
+            <Link to="/privacy" className="link">
+              {t.legal.privacyTitle}
+            </Link>{' '}
+            ·{' '}
+            <Link to="/terms" className="link">
+              {t.legal.termsTitle}
+            </Link>
+          </p>
         </div>
       </section>
     </div>

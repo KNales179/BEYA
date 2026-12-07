@@ -1,9 +1,13 @@
 import { useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { LearnerPanel } from '../components/grades/LearnerPanel'
-import { IconAttendance, IconChevronLeft, IconChevronRight, IconGradebook } from '../components/ui/icons'
+import { ClassDialog } from '../components/setup/ClassDialog'
+import { LearnerDialog } from '../components/setup/LearnerDialog'
+import { PasteListDialog } from '../components/setup/PasteListDialog'
+import { IconAttendance, IconChevronLeft, IconChevronRight, IconGradebook, IconPencil, IconPlus } from '../components/ui/icons'
 import { PageHeader } from '../components/ui/PageHeader'
 import { useWorkspace } from '../data/AppData'
+import type { Learner } from '../data/types'
 import { learnerName } from '../data/format'
 import { scheduleLabel, sectionLabel, sectionOf, useCurrentPeriod } from '../data/hooks'
 import { attendanceSummary } from '../domain/attendance'
@@ -19,6 +23,7 @@ export default function ClassRoster() {
   const period = useCurrentPeriod()
   const wide = useMediaQuery(WIDE)
   const [openId, setOpenId] = useState<string | null>(null)
+  const [dialog, setDialog] = useState<null | { kind: 'class' } | { kind: 'paste' } | { kind: 'learner'; learner?: Learner }>(null)
   const cls = ws.classes.find((c) => c.id === classId)
   if (!cls) return <Navigate to="/classes" replace />
 
@@ -41,7 +46,7 @@ export default function ClassRoster() {
   const tableRows = (list: LearnerGrade[], label: string) => (
     <>
       <tr>
-        <th colSpan={7} className="border-b border-line bg-surface-2 px-3 py-1 text-left text-[0.7rem] font-bold tracking-wider text-muted uppercase">
+        <th colSpan={8} className="border-b border-line bg-surface-2 px-3 py-1 text-left text-[0.7rem] font-bold tracking-wider text-muted uppercase">
           {label}
         </th>
       </tr>
@@ -64,6 +69,19 @@ export default function ClassRoster() {
             </td>
             <td className="border-b border-line px-3 py-2 text-right">{grade(row)}</td>
             <td className="tnum border-b border-line px-3 py-2 text-right text-sm whitespace-nowrap text-muted">{t.roster.attendanceCounts(att.late, att.absent)}</td>
+            <td className="border-b border-line px-2 py-2 text-right">
+              <button
+                type="button"
+                className="btn btn-sm"
+                aria-label={`${t.own.editLearner}: ${learnerName(l)}`}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  setDialog({ kind: 'learner', learner: l })
+                }}
+              >
+                <IconPencil size={14} />
+              </button>
+            </td>
           </tr>
         )
       })}
@@ -95,6 +113,20 @@ export default function ClassRoster() {
         <p className="mt-1 text-sm text-muted">{scheduleLabel(cls)}</p>
       </PageHeader>
 
+      <div className="mb-4 flex flex-wrap gap-2">
+        <button type="button" className="btn btn-sm btn-primary" onClick={() => setDialog({ kind: 'learner' })}>
+          <IconPlus size={15} />
+          {t.own.addLearner}
+        </button>
+        <button type="button" className="btn btn-sm" onClick={() => setDialog({ kind: 'paste' })}>
+          {t.own.pasteList}
+        </button>
+        <button type="button" className="btn btn-sm" onClick={() => setDialog({ kind: 'class' })}>
+          <IconPencil size={15} />
+          {t.own.editClass}
+        </button>
+      </div>
+
       <dl className="mb-5 grid grid-cols-2 gap-3 md:grid-cols-4">
         {[
           [t.roster.stats.learners, String(rows.length), ''],
@@ -109,7 +141,9 @@ export default function ClassRoster() {
         ))}
       </dl>
 
-      {wide ? (
+      {rows.length === 0 ? (
+        <p className="card px-5 py-8 text-center text-muted">{t.own.noLearners}</p>
+      ) : wide ? (
         <div className="card overflow-x-auto">
           <table className="w-full border-separate border-spacing-0 text-sm">
             <thead>
@@ -121,6 +155,9 @@ export default function ClassRoster() {
                 <th className="border-b border-line px-3 py-2">{t.roster.guardian}</th>
                 <th className="border-b border-line px-3 py-2 text-right">{t.roster.grade(periodShort(cls.setup, period.index))}</th>
                 <th className="border-b border-line px-3 py-2 text-right">{t.roster.attendance}</th>
+                <th className="border-b border-line px-2 py-2">
+                  <span className="sr-only">{t.common.edit}</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -132,8 +169,8 @@ export default function ClassRoster() {
       ) : (
         <ul className="card divide-y divide-line overflow-hidden">
           {rows.map((row, i) => (
-            <li key={row.learner.id}>
-              <button type="button" onClick={() => setOpenId(row.learner.id)} className="flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-surface-2">
+            <li key={row.learner.id} className="flex items-center">
+              <button type="button" onClick={() => setOpenId(row.learner.id)} className="flex min-w-0 flex-1 items-center gap-3 py-2.5 pr-2 pl-4 text-left hover:bg-surface-2">
                 <span className="tnum w-6 text-right text-xs text-muted">{i + 1}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-semibold">{learnerName(row.learner)}</span>
@@ -144,12 +181,18 @@ export default function ClassRoster() {
                 {grade(row)}
                 <IconChevronRight size={16} className="text-muted" />
               </button>
+              <button type="button" className="btn btn-sm mr-3" aria-label={`${t.own.editLearner}: ${learnerName(row.learner)}`} onClick={() => setDialog({ kind: 'learner', learner: row.learner })}>
+                <IconPencil size={14} />
+              </button>
             </li>
           ))}
         </ul>
       )}
 
       {openId && <LearnerPanel classId={cls.id} learnerId={openId} period={period.index} onClose={() => setOpenId(null)} />}
+      {dialog?.kind === 'class' && <ClassDialog cls={cls} onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'paste' && <PasteListDialog sectionId={cls.sectionId} onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'learner' && <LearnerDialog learner={dialog.learner} sectionId={cls.sectionId} onClose={() => setDialog(null)} />}
     </div>
   )
 }

@@ -1,4 +1,4 @@
-import type { Workspace } from './types'
+import { EMPTY_EXTRAS, type Workspace } from './types'
 
 /** A tiny workspace for tests: one class of three learners, two tasks, one score each. */
 export function tinyWorkspace(): Workspace {
@@ -61,5 +61,6 @@ export function tinyWorkspace(): Workspace {
     },
     attendance: {},
     note: '',
+    ...EMPTY_EXTRAS(),
   }
 }

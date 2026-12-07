@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
+import { NoClasses } from '../components/setup/NoClasses'
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { LearnerPanel } from '../components/grades/LearnerPanel'
+import { LockBar } from '../components/grades/LockBar'
 import { MissingDialog } from '../components/grades/MissingDialog'
 import { ScoreEntryDialog } from '../components/grades/ScoreEntryDialog'
 import { ScoreGrid } from '../components/grades/ScoreGrid'
@@ -14,6 +16,7 @@ import { sectionLabel, sectionOf, sortedClasses, useCurrentPeriod } from '../dat
 import type { TaskInfo } from '../data/types'
 import { classGrades, classStats, classTasks, formatNumber, gradeOf, isFailing } from '../domain/grades'
 import { periodName, periodShort } from '../domain/systems'
+import { isLocked } from '../domain/locks'
 import { scaleOf } from '../lib/grading/engine'
 import { t } from '../lib/i18n'
 import { useMediaQuery, WIDE } from '../lib/useMediaQuery'
@@ -66,7 +69,7 @@ export default function Gradebook() {
 
   if (!cls) {
     const fallback = classes.find((c) => c.id === lastClass()) ?? classes[0]
-    return fallback ? <Navigate to={`/gradebook/${fallback.id}`} replace /> : null
+    return fallback ? <Navigate to={`/gradebook/${fallback.id}`} replace /> : <NoClasses />
   }
 
   const setup = cls.setup
@@ -81,6 +84,7 @@ export default function Gradebook() {
   const invalid = rows[0] ? !rows[0].result.valid : false
   const section = sectionOf(ws, cls)
   const close = () => setOpen(null)
+  const locked = isLocked(ws, cls.id, period.index)
 
   return (
     <div>
@@ -93,7 +97,7 @@ export default function Gradebook() {
               <IconSliders size={16} />
               {t.gradebook.setup}
             </button>
-            <button type="button" className="btn btn-primary" onClick={() => setOpen({ kind: 'task' })}>
+            <button type="button" className="btn btn-primary" disabled={locked} title={locked ? t.lock.lockedHint : undefined} onClick={() => setOpen({ kind: 'task' })}>
               <IconPlus size={16} />
               {t.gradebook.addTask}
             </button>
@@ -130,6 +134,8 @@ export default function Gradebook() {
           ))}
         </div>
       </div>
+
+      <LockBar cls={cls} period={period} />
 
       <div className="mb-4 flex flex-wrap gap-1.5">
         <span className="chip chip-hi">{t.gradebook.system[setup.system]}</span>
@@ -174,7 +180,7 @@ export default function Gradebook() {
       {tasks.length === 0 ? (
         <div className="card flex flex-col items-center gap-3 px-6 py-12 text-center">
           <p className="max-w-md text-muted">{t.gradebook.emptyQuarter}</p>
-          <button type="button" className="btn btn-primary" onClick={() => setOpen({ kind: 'task' })}>
+          <button type="button" className="btn btn-primary" disabled={locked} title={locked ? t.lock.lockedHint : undefined} onClick={() => setOpen({ kind: 'task' })}>
             <IconPlus size={16} />
             {t.gradebook.addTask}
           </button>

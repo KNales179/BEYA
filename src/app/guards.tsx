@@ -1,6 +1,7 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useApp } from '../data/AppData'
 import { PageSkeleton } from '../components/ui/Skeleton'
+import { isStandalone } from '../features/pwa/install'
 
 function Loading() {
   return (
@@ -15,7 +16,8 @@ export function ProtectedRoute() {
   const { status } = useApp()
   const location = useLocation()
   if (status === 'loading') return <Loading />
-  if (status === 'signedOut') return <Navigate to="/sign-in" replace state={{ from: location.pathname }} />
+  // A browser visitor at the front door sees the welcome page; the installed app goes to sign-in (as in FiCo).
+  if (status === 'signedOut') return location.pathname === '/' && !isStandalone() ? <Navigate to="/welcome" replace /> : <Navigate to="/sign-in" replace state={{ from: location.pathname }} />
   return <Outlet />
 }
 

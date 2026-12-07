@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { NoClasses } from '../components/setup/NoClasses'
 import { Link, useSearchParams } from 'react-router-dom'
 import { AttendanceCalendar } from '../components/charts/AttendanceCalendar'
 import { BarList, type BarRow } from '../components/charts/BarList'
@@ -35,7 +36,7 @@ import {
 import { formatNumber, gradeOf, learnersOfClass } from '../domain/grades'
 import { currentPeriod } from '../domain/periods'
 import { gradeDecimals, isPassing, periodShort } from '../domain/systems'
-import { formatDayDate, formatShortDate, parseISODate, toISODate, weekdayOf } from '../lib/dates'
+import { formatDayDate, formatShortDate, parseISODate, toISODate, weekdayOf, LOCALE } from '../lib/dates'
 import { scaleOf } from '../lib/grading/engine'
 import { t } from '../lib/i18n'
 import { useNow } from '../lib/useNow'
@@ -50,7 +51,7 @@ const shortTask = (name: string) => name.split(' · ')[0]
 
 function bucketLabel(b: Bucket, g: Granularity, cls?: ClassInfo): string {
   if (g === 'day') return formatShortDate(b.key)
-  if (g === 'month') return new Intl.DateTimeFormat('en-PH', { month: 'short' }).format(parseISODate(`${b.key}-01`))
+  if (g === 'month') return new Intl.DateTimeFormat(LOCALE, { month: 'short' }).format(parseISODate(`${b.key}-01`))
   return periodShort(cls?.setup, Number(b.key))
 }
 
@@ -289,6 +290,7 @@ export default function Analytics() {
   const started = [...ws.schoolYear.periods].sort((a, b) => a.index - b.index).filter((p) => p.start <= today)
   const period: Period = started.find((p) => p.index === Number(params.get('q'))) ?? current
   const classes = sortedClasses(ws)
+  if (!classes.length) return <NoClasses />
   const cls = classes.find((c) => c.id === params.get('class')) ?? classes[0]
   const subjectList = subjects(ws)
   const subject = subjectList.includes(params.get('subject') ?? '') ? params.get('subject')! : subjectList[0]

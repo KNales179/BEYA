@@ -1,6 +1,6 @@
 import { computeGrade, type GradeResult, type ScoreEntry } from '../lib/grading/engine'
 import type { GradingSetup, Learner, TaskInfo, Workspace } from '../data/types'
-import { scoreId } from '../data/types'
+import { lockId, scoreId } from '../data/types'
 import { gradeDecimals, isPassing } from './systems'
 
 export type ParsedScore = { ok: true; value: number | null } | { ok: false; reason: 'nan' | 'negative' | 'over' }
@@ -64,13 +64,18 @@ export interface LearnerGrade {
 
 /** Every learner's grade in a class for one quarter, worked out by the grading engine. */
 export function classGrades(ws: Workspace, classId: string, period: number): LearnerGrade[] {
-  const cls = ws.classes.find((c) => c.id === classId)
-  if (!cls) return []
+  const setup = setupFor(ws, classId, period)
+  if (!setup) return []
   const tasks = classTasks(ws, classId, period)
   return learnersOfClass(ws, classId).map((learner) => ({
     learner,
-    result: computeGrade(cls.setup.categories, tasks, scoreEntries(ws, tasks, learner.id), cls.setup),
+    result: computeGrade(setup.categories, tasks, scoreEntries(ws, tasks, learner.id), setup),
   }))
+}
+
+/** The setup a period's grades are worked out with: the one kept when it was locked, else the class's. */
+export function setupFor(ws: Workspace, classId: string, period: number): GradingSetup | undefined {
+  return ws.locks?.[lockId(classId, period)]?.setup ?? ws.classes.find((c) => c.id === classId)?.setup
 }
 
 export interface GradeView {

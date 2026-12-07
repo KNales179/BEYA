@@ -130,7 +130,122 @@ export interface Workspace {
   attendance: Record<string, AttendanceDay>
   /** The dashboard's note to self. */
   note: string
+  /** Locked grading periods, by lock id (see lockId). */
+  locks: Record<string, PeriodLock>
+  /** Every lock and unlock, newest last. */
+  audit: AuditEntry[]
+  assessments: Assessment[]
+  /** Each learner's answers to an assessment, by response id (see responseId). */
+  responses: Record<string, AssessmentResponse>
+  lessons: LessonPlan[]
+}
+
+/** A finished grading period (Plan/01 §6.9): its tasks and scores can't change while it is locked. */
+export interface PeriodLock {
+  id: string
+  classId: string
+  period: number
+  lockedAt: string
+  /** The grading setup the grades were worked out with, kept exactly as it was. */
+  setup: GradingSetup
+  /** Each learner's grade when the period was locked. */
+  grades: Record<string, number | null>
+}
+
+export interface AuditEntry {
+  id: string
+  at: string
+  classId: string
+  period: number
+  action: 'lock' | 'unlock'
+  reason: string
+}
+
+export type QuestionKind = 'choice' | 'truefalse' | 'identification' | 'essay'
+
+export interface Question {
+  id: string
+  kind: QuestionKind
+  prompt: string
+  /** The options of a multiple-choice question, in order (A, B, C …). */
+  choices: string[]
+  /** The key: a letter for multiple choice, "T"/"F", the expected words for identification; empty for essay. */
+  answer: string
+  points: number
+}
+
+/** A quiz or test (Stage 2): questions with an answer key, checked against each learner's answers. */
+export interface Assessment {
+  id: string
+  classId: string
+  period: number
+  title: string
+  date: string
+  instructions: string
+  /** The gradebook category its scores go into. */
+  categoryId: string
+  /** The gradebook task it writes scores to, once sent. */
+  taskId: string | null
+  questions: Question[]
+}
+
+export interface AssessmentResponse {
+  id: string
+  assessmentId: string
+  learnerId: string
+  /** By question id. */
+  answers: Record<string, string>
+  /** Points the teacher gave for essays, by question id. */
+  essayPoints: Record<string, number>
+}
+
+/** One lesson found in a module or textbook, and how many meetings it gets. */
+export interface LessonUnit {
+  id: string
+  title: string
+  /** The lesson's text, or the start of it. */
+  text: string
+  /** Pages in the source, e.g. "12–18", when known. */
+  pages: string
+  meetings: number
+}
+
+export interface LessonPlanEntry {
+  date: string
+  unitId: string
+  /** Which meeting of the unit this is (1-based), of `parts`. */
+  part: number
+  parts: number
+  done: boolean
+  notes: string
+}
+
+/** A module or textbook spread over a class's meetings between two dates (Plan/01 §12). */
+export interface LessonPlan {
+  id: string
+  classId: string
+  title: string
+  /** The uploaded file's name, or "Pasted text". */
+  source: string
+  start: string
+  end: string
+  /** Days to skip, such as holidays and exams. */
+  skip: string[]
+  units: LessonUnit[]
+  entries: LessonPlanEntry[]
+  createdAt: string
 }
 
 export const scoreId = (taskId: string, learnerId: string) => `${taskId}:${learnerId}`
 export const attendanceId = (classId: string, date: string) => `${classId}:${date}`
+export const lockId = (classId: string, period: number) => `${classId}:${period}`
+export const responseId = (assessmentId: string, learnerId: string) => `${assessmentId}:${learnerId}`
+
+/** The parts added after Prototype 1's first release, empty; older saved data and backups get these. */
+export const EMPTY_EXTRAS = (): Pick<Workspace, 'locks' | 'audit' | 'assessments' | 'responses' | 'lessons'> => ({
+  locks: {},
+  audit: [],
+  assessments: [],
+  responses: {},
+  lessons: [],
+})

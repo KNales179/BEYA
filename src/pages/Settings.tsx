@@ -2,12 +2,15 @@ import { useState, type ReactNode } from 'react'
 import { ColorWheel } from '../components/ui/ColorWheel'
 import { IconCheck, IconRefresh, IconSignOut } from '../components/ui/icons'
 import { PageHeader } from '../components/ui/PageHeader'
+import { BackupSettings, ProfileSettings } from '../components/setup/WorkspaceSettings'
+import { AccountSettings } from '../components/setup/AccountSettings'
+import { InstallCard } from '../features/pwa/InstallCard'
 import { ThemeSwitch } from '../components/ui/ThemeSwitch'
 import { useApp, useWorkspace } from '../data/AppData'
 import { teacherName } from '../data/hooks'
 import { COLORS, DEFAULT_APPEARANCE, FONTS, FONT_STACK, isDark, useAppearance, type TextSize } from '../features/theme/appearance'
 import { HEX_RE, wheelColor, wheelPosition } from '../features/theme/color'
-import { t } from '../lib/i18n'
+import { language, setLanguage, t, type Language } from '../lib/i18n'
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -73,7 +76,7 @@ function CustomColour({ value, onChange }: { value: string; onChange: (hex: stri
 /** Appearance (copied from FiCo), grades, language, demo data and the account (Plan/01 §6.12). */
 export default function Settings() {
   const { ws, setAllDecimals } = useWorkspace()
-  const { signOut, resetDemo } = useApp()
+  const { signOut, resetDemo, demo } = useApp()
   const { appearance, set } = useAppearance()
   const [confirmReset, setConfirmReset] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -87,6 +90,7 @@ export default function Settings() {
     <div className="mx-auto max-w-2xl">
       <PageHeader title={t.settings.title} />
       <div className="flex flex-col gap-4">
+        {!demo && <ProfileSettings />}
         <Section title={t.settings.appearance}>
           <Row title={t.settings.theme} hint={t.settings.themeHint} stacked>
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
@@ -200,14 +204,20 @@ export default function Settings() {
         </Section>
 
         <Section title={t.settings.language}>
-          <select id="settings-language" className="select sm:w-64" value="en" onChange={() => undefined}>
+          <select id="settings-language" className="select sm:w-64" value={language} onChange={(e) => setLanguage(e.target.value as Language)}>
             <option value="en">{t.settings.english}</option>
-            <option value="fil" disabled>
-              {t.settings.filipino}
-            </option>
+            <option value="fil">{t.settings.filipino}</option>
           </select>
+          <p className="text-sm text-muted">{t.settings.languageHint}</p>
         </Section>
 
+        <Section title={t.pwa.installTitle}>
+          <InstallCard />
+        </Section>
+
+        <BackupSettings />
+
+        {demo && (
         <Section title={t.settings.demo}>
           <p className="text-sm text-muted">{t.settings.resetHint}</p>
           {confirmReset ? (
@@ -237,15 +247,18 @@ export default function Settings() {
             </button>
           )}
         </Section>
+        )}
 
         <Section title={t.settings.account}>
-          <p className="font-semibold">{t.settings.signedInAs(teacherName(ws))}</p>
-          <p className="text-sm text-muted">{t.settings.signOutHint}</p>
+          <AccountSettings />
+          <p className="font-semibold">{demo ? t.settings.signedInAs(teacherName(ws)) : `${teacherName(ws)} · ${ws.teacher.school}`}</p>
+          <p className={`text-sm ${demo ? 'text-muted' : 'font-semibold text-warn'}`}>{demo ? t.settings.signOutHint : t.own.signOutOwn}</p>
           <button
             type="button"
             className="btn btn-danger self-start"
             disabled={busy}
             onClick={async () => {
+              if (!demo && !window.confirm(t.own.signOutOwn)) return
               setBusy(true)
               await signOut()
             }}

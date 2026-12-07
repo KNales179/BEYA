@@ -1,11 +1,12 @@
 import { useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { IconAttendance, IconChevronLeft, IconChevronRight, IconDoor, IconGradebook, IconPencil } from '../components/ui/icons'
+import { IconAttendance, IconBook, IconChevronLeft, IconChevronRight, IconDoor, IconGradebook, IconPencil } from '../components/ui/icons'
 import { useWorkspace } from '../data/AppData'
 import { sectionLabel } from '../data/hooks'
 import type { Section, TaskInfo, Workspace } from '../data/types'
 import { dayItems, hourRange, monthGrid, shiftDate, tasksOn, weekDays, type AttendanceState, type CalendarView, type DayItem } from '../domain/calendar'
 import { classGrades, classStats, taskProgress } from '../domain/grades'
+import { lessonsOn } from '../domain/lessons'
 import { currentPeriod } from '../domain/periods'
 import type { MeetingStatus } from '../domain/schedule'
 import { addDaysISO, formatLongDate, formatMonthYear, formatRange, formatTime, minutesOf, nowMinutes, parseISODate, toISODate, weekdayName, weekdayOf } from '../lib/dates'
@@ -151,6 +152,7 @@ function DayView({ ws, date, now }: { ws: Workspace; date: string; now: Date }) 
       <ol className="flex flex-col">
         {items.map(({ cls, section, meeting, status, attendance }) => {
           const tasks = tasksOn(ws, date).filter((x) => x.classId === cls.id)
+          const lessons = lessonsOn(ws, cls.id, date)
           const missing = date === today ? classStats(classGrades(ws, cls.id, period.index), cls.setup).missing : 0
           return (
             <li key={cls.id} className={`grid grid-cols-[3.8rem_1.1rem_1fr] gap-2 sm:grid-cols-[4.5rem_1.25rem_1fr] sm:gap-3 ${status === 'done' ? 'opacity-75' : ''}`}>
@@ -182,6 +184,13 @@ function DayView({ ws, date, now }: { ws: Workspace; date: string; now: Date }) 
                     {missing > 0 && <span className="chip chip-warn">{t.timeline.missing(missing)}</span>}
                   </div>
                 )}
+                {lessons.map(({ plan, unit, entry }) => (
+                  <Link key={`${plan.id}-${entry.part}`} to={`/lessons/${plan.id}`} className="flex items-center gap-2 rounded-xl bg-surface-2 px-3 py-2 text-sm hover:ring-1 hover:ring-brand">
+                    <IconBook size={16} className="flex-none text-brand-text" />
+                    <span className={`min-w-0 flex-1 truncate font-semibold ${entry.done ? 'line-through opacity-70' : ''}`}>{unit.title}</span>
+                    {entry.parts > 1 && <span className="text-xs text-muted">{t.lessons.part(entry.part, entry.parts)}</span>}
+                  </Link>
+                ))}
                 <div className="flex flex-wrap gap-2">
                   {attendance === 'missing' && (
                     <Link to={`/attendance/${cls.id}?date=${date}`} className="btn btn-sm btn-primary">

@@ -1,3 +1,4 @@
+import { language } from './i18n'
 // Local calendar dates as 'YYYY-MM-DD' strings and times as 'HH:MM'. Everything works in the device's
 // own time zone, the way a teacher reads a timetable.
 
@@ -48,7 +49,8 @@ export function nowMinutes(now: Date): number {
   return now.getHours() * 60 + now.getMinutes()
 }
 
-const LOCALE = 'en-PH'
+/** Dates follow the language the teacher chose (English or Filipino), always in Philippine style. */
+export const LOCALE = language === 'fil' ? 'fil-PH' : 'en-PH'
 
 /** "Wednesday, 2 December" */
 export function formatLongDate(iso: string): string {

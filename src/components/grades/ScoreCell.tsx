@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { useApp, useWorkspace } from '../../data/AppData'
 import { scoreId } from '../../data/types'
 import { parseScore } from '../../domain/grades'
+import { taskLocked } from '../../domain/locks'
 import { t } from '../../lib/i18n'
 
 interface ScoreCellProps {
@@ -45,6 +46,7 @@ export function ScoreCell({ taskId, learnerId, max, label, r, c, onProblem, onEx
   const draft = drafts[key]
   const [text, setText] = useState(draft ?? savedText)
   const inputRef = useRef<HTMLInputElement>(null)
+  const locked = taskLocked(ws, taskId)
 
   // Follow changes made elsewhere (the learner panel, the missing-scores list) while not being typed in.
   useEffect(() => {
@@ -113,6 +115,7 @@ export function ScoreCell({ taskId, learnerId, max, label, r, c, onProblem, onEx
       inputMode="decimal"
       autoComplete="off"
       aria-label={label}
+      readOnly={locked}
       aria-invalid={invalid || undefined}
       title={invalid ? problemText(parsed.reason, max) : undefined}
       placeholder={missing ? '–' : undefined}

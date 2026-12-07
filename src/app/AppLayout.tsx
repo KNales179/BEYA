@@ -1,21 +1,12 @@
 import { Suspense, useMemo, type ComponentType } from 'react'
+import { SyncChip } from '../components/setup/AccountSettings'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { AnimatedStamp } from '../components/brand/AnimatedStamp'
 import { Stamp } from '../components/brand/Stamp'
 import { PageSkeleton } from '../components/ui/Skeleton'
 import { ThemeSwitch } from '../components/ui/ThemeSwitch'
-import {
-  IconAttendance,
-  IconChart,
-  IconChat,
-  IconClasses,
-  IconGradebook,
-  IconHome,
-  IconMore,
-  IconSettings,
-  IconToday,
-} from '../components/ui/icons'
-import { useWorkspace } from '../data/AppData'
+import { IconAttendance, IconBook, IconChart, IconChat, IconClasses, IconGradebook, IconHome, IconMore, IconPrinter, IconQuiz, IconSettings, IconToday } from '../components/ui/icons'
+import { useApp, useWorkspace } from '../data/AppData'
 import { initials, teacherName, useAttention } from '../data/hooks'
 import { t } from '../lib/i18n'
 
@@ -60,6 +51,7 @@ function TabLink({ to, icon: I, label, active }: { to: string; icon: Icon; label
  */
 export function AppLayout() {
   const { ws } = useWorkspace()
+  const { demo } = useApp()
   const attention = useAttention()
   const { pathname } = useLocation()
   const counts = useMemo(
@@ -70,7 +62,7 @@ export function AppLayout() {
     [attention],
   )
   const tabActive = (prefix: string) => (prefix === '/' ? pathname === '/' : pathname.startsWith(prefix))
-  const moreActive = ['/more', '/settings', '/attendance', '/analytics'].some((p) => pathname.startsWith(p))
+  const moreActive = ['/more', '/settings', '/attendance', '/analytics', '/assessments', '/lessons', '/reports', '/chat'].some((p) => pathname.startsWith(p))
   const avatar = (
     <span className="grid h-8 w-8 flex-none place-items-center rounded-full bg-brand text-xs font-bold text-brand-ink">{initials(ws)}</span>
   )
@@ -85,23 +77,17 @@ export function AppLayout() {
             <small className="mt-1 block text-[0.66rem] leading-tight text-muted">{t.app.line}</small>
           </span>
         </Link>
-        <nav aria-label={t.nav.label} className="flex flex-col gap-1">
+        <nav aria-label={t.nav.label} className="-mx-1 flex min-h-0 flex-col gap-1 overflow-y-auto px-1">
           <RailLink to="/" end icon={IconHome} label={t.nav.dashboard} />
           <RailLink to="/classes" icon={IconClasses} label={t.nav.classes} />
           <RailLink to="/gradebook" icon={IconGradebook} label={t.nav.gradebook} badge={counts.missing} />
           <RailLink to="/timeline" icon={IconToday} label={t.nav.timeline} />
           <RailLink to="/attendance" icon={IconAttendance} label={t.nav.attendance} badge={counts.attendance} />
           <RailLink to="/analytics" icon={IconChart} label={t.nav.analytics} />
-          <div
-            aria-disabled="true"
-            title={t.nav.chatSoon}
-            className="flex cursor-not-allowed items-center gap-2.5 rounded-xl px-3 py-2 text-[0.92rem] font-semibold text-muted opacity-60 select-none"
-          >
-            <IconChat size={19} />
-            <span className="flex-1">{t.nav.chat}</span>
-            <span className="chip px-2 py-0 text-[0.65rem]">{t.nav.soon}</span>
-            <span className="sr-only">{t.nav.comingSoon}</span>
-          </div>
+          <RailLink to="/assessments" icon={IconQuiz} label={t.nav.assessments} />
+          <RailLink to="/lessons" icon={IconBook} label={t.nav.lessons} />
+          <RailLink to="/reports" icon={IconPrinter} label={t.nav.reports} />
+          <RailLink to="/chat" icon={IconChat} label={t.nav.chat} />
         </nav>
         <div className="flex-1" />
         <ThemeSwitch />
@@ -110,7 +96,8 @@ export function AppLayout() {
           {avatar}
           <span className="min-w-0">
             <b className="block truncate text-[0.85rem]">{teacherName(ws)}</b>
-            <small className="block truncate text-[0.72rem] text-muted">{t.nav.demo}</small>
+            <small className="block truncate text-[0.72rem] text-muted">{demo ? t.nav.demo : ws.teacher.school}</small>
+            <SyncChip />
           </span>
         </div>
       </aside>

@@ -254,3 +254,19 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
+
+/* Printing (Reports): only the report goes on paper, in black on white, landscape for wide records. */
+@media print {
+  :root { color-scheme: light; }
+  body { background: #fff !important; color: #000 !important; font-size: 10pt; }
+  .no-print, aside, header, nav, .beya-lines { display: none !important; }
+  main { max-width: none !important; padding: 0 !important; margin: 0 !important; }
+  .print-sheet { box-shadow: none !important; border: 0 !important; padding: 0 !important; background: #fff !important; color: #000 !important; }
+  .print-sheet * { color: #000 !important; border-color: #888 !important; background: transparent !important; }
+  .print-break { break-before: page; }
+  @page { margin: 10mm; }
+}
+@media print and (orientation: landscape) { @page { size: landscape; } }
+.print-table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.print-table th, .print-table td { border: 1px solid var(--line); padding: 2px 4px; text-align: center; white-space: nowrap; }
+.print-table td.name, .print-table th.name { text-align: left; }

@@ -1,5 +1,8 @@
-import { Link } from 'react-router-dom'
-import { IconAttendance, IconChevronRight, IconClock, IconGradebook } from '../components/ui/icons'
+import { useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { ClassDialog } from '../components/setup/ClassDialog'
+import { NoClasses } from '../components/setup/NoClasses'
+import { IconAttendance, IconChevronRight, IconClock, IconGradebook, IconPlus } from '../components/ui/icons'
 import { PageHeader } from '../components/ui/PageHeader'
 import { useWorkspace } from '../data/AppData'
 import { scheduleLabel, sectionLabel, sectionOf, sortedClasses, useCurrentPeriod } from '../data/hooks'
@@ -12,10 +15,27 @@ export default function Classes() {
   const { ws } = useWorkspace()
   const period = useCurrentPeriod()
   const classes = sortedClasses(ws)
+  const [params, setParams] = useSearchParams()
+  const [adding, setAdding] = useState(params.get('add') === '1')
+  const closeAdd = () => {
+    setAdding(false)
+    if (params.has('add')) setParams({}, { replace: true })
+  }
 
   return (
     <div>
-      <PageHeader eyebrow={t.classes.eyebrow(ws.schoolYear.label, classes.length)} title={t.classes.title} />
+      <PageHeader
+        eyebrow={t.classes.eyebrow(ws.schoolYear.label, classes.length)}
+        title={t.classes.title}
+        actions={
+          <button type="button" className="btn btn-primary" onClick={() => setAdding(true)}>
+            <IconPlus size={16} />
+            {t.own.addClass}
+          </button>
+        }
+      />
+      {adding && <ClassDialog onClose={closeAdd} />}
+      {classes.length === 0 && <NoClasses />}
       <ul className="flex flex-col gap-3">
         {classes.map((cls) => {
           const section = sectionOf(ws, cls)

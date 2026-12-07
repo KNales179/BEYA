@@ -1,4 +1,5 @@
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { NoClasses } from '../components/setup/NoClasses'
 import { IconCheck } from '../components/ui/icons'
 import { PageHeader } from '../components/ui/PageHeader'
 import { useWorkspace } from '../data/AppData'
@@ -37,7 +38,7 @@ export default function Attendance() {
   if (!cls) {
     const next = nextMeeting(ws, now)
     const target = (next && next.date === today ? next.item.cls : undefined) ?? classes[0]
-    return target ? <Navigate to={`/attendance/${target.id}`} replace /> : null
+    return target ? <Navigate to={`/attendance/${target.id}`} replace /> : <NoClasses />
   }
 
   const period = currentPeriod(ws.schoolYear, today)
